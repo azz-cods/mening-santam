@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Mening Santam — Qorboboga xat</title>
+<meta name="claude:search" content="Qorboboga (Santa Claus) xat yozish sayti. Bola o’z ismini yozadi va xatini yuboradi. Qizil fon, turli qorparchalar yog’adi. Yuborilgan xatlar alohida xatlar bazasiga tushadi, uni faqat login va parol bilan ochish mumkin.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--r1:#7a0c16;--r2:#c1121f;--r3:#e5383b;--tx:#fff7f0;--mut:#ffd3cc;--gold:#ffd166}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--tx);font-family:Georgia,"Times New Roman",serif;background:radial-gradient(120% 80% at 50% 0%,var(--r3),var(--r2) 45%,var(--r1));background-attachment:fixed}
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.snow i{position:absolute;top:-30px;color:#fff;font-style:normal;animation:fall linear infinite,sway ease-in-out infinite alternate}
+@keyframes fall{to{top:110vh}}
+@keyframes sway{from{margin-left:-20px}to{margin-left:30px}}
+main{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:22px 16px 90px}
+h1{text-align:center;margin:8px 0 2px;font-size:2.2rem;text-shadow:0 3px 14px rgba(0,0,0,.4)}
+.sub{text-align:center;color:var(--mut);margin:0 0 18px}
+.card{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:20px;backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(60,0,0,.35);margin-bottom:14px}
+.card h2{margin:0 0 6px;font-size:1.3rem}
+label{display:block;margin:12px 0 5px;color:var(--mut)}
+input,textarea,button{font:inherit}
+input,textarea{width:100%;padding:12px;border-radius:12px;border:0;background:#fffdf6;color:#3a1010}
+textarea{min-height:200px;resize:vertical;line-height:1.6;background-image:repeating-linear-gradient(transparent 0 28px,#f1c9c9 28px 29px);background-color:#fffdf6}
+.btn{margin-top:14px;width:100%;padding:13px;border:0;border-radius:14px;background:linear-gradient(180deg,#ffe08a,var(--gold));color:#6b0f14;font-weight:700;font-size:1.05rem;cursor:pointer}
+.btn:disabled{opacity:.6}
+.btn.small{width:auto;padding:8px 14px;margin:0;font-size:.9rem}
+.btn.ghost{background:rgba(255,255,255,.18);color:#fff}
+.msg{text-align:center;margin-top:10px;min-height:1.3em;color:var(--gold)}
+.lock{display:block;margin:20px auto 0;background:none;border:0;color:var(--mut);cursor:pointer;text-decoration:underline}
+.hide{display:none}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.item{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:14px;margin-top:10px}
+.item .who{font-weight:700}
+.item .dt{color:var(--mut);font-size:.85rem}
+.item .body{margin-top:8px;white-space:pre-wrap;line-height:1.55;background:#fffdf6;color:#3a1010;border-radius:10px;padding:12px}
+.empty{text-align:center;color:var(--mut);padding:18px}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main>
+  <h1>🎅 Mening Santam 🎄</h1>
+  <p class="sub">Qorboboga xat yozing — u albatta o'qiydi!</p>
+
+  <section id="pub">
+    <div class="card">
+      <h2>✉️ Qorboboga xat yozish</h2>
+      <label for="nm">Sizning ismingiz (Qorbobo kim yozayotganini bilsin)</label>
+      <input id="nm" maxlength="40" placeholder="Masalan: Madina">
+      <label for="tx">Qorbobo uchun xatingiz</label>
+      <textarea id="tx" maxlength="3000" placeholder="Hurmatli Qorbobo..."></textarea>
+      <button class="btn" id="send">🎁 Qorboboga yuborish</button>
+      <div class="msg" id="pm"></div>
+    </div>
+    <button class="lock" id="goAdmin">🔒 Xatlar bazasi (faqat login va parol bilan)</button>
+  </section>
+
+  <section id="login" class="hide">
+    <div class="card">
+      <h2 id="lt">🔒 Kirish</h2>
+      <label for="lg">Login</label><input id="lg" autocomplete="username">
+      <label for="pw">Parol</label><input id="pw" type="password" autocomplete="current-password">
+      <button class="btn" id="lbtn">Kirish</button>
+      <div class="msg" id="lm"></div>
+      <button class="lock" id="back1">← Orqaga</button>
+    </div>
+  </section>
+
+  <section id="admin" class="hide">
+    <div class="card">
+      <div class="row"><h2 style="margin:0">📬 Xatlar bazasi</h2>
+        <div><span id="count" style="margin-right:10px"></span><button class="btn small ghost" id="out">Chiqish</button></div></div>
+      <div id="list"></div>
+    </div>
+  </section>
+  <div class="msg" id="st"></div>
+</main>
+
+<script>
+(function(){
+  var sn=document.getElementById('snow'),F=['❄','❅','❆','•','✻'];
+  for(var i=0;i<60;i++){var s=document.createElement('i');s.textContent=F[i%F.length];
+    s.style.left=Math.random()*100+'%';s.style.fontSize=(10+Math.random()*22)+'px';s.style.opacity=.5+Math.random()*.5;
+    s.style.animationDuration=(8+Math.random()*12)+'s,'+(3+Math.random()*4)+'s';s.style.animationDelay=(-Math.random()*16)+'s,0s';sn.appendChild(s);}
+
+  var $=function(i){return document.getElementById(i)},db=null,uid=null,cred=null,unsub=null;
+  function show(id){['pub','login','admin'].forEach(function(x){$(x).classList.toggle('hide',x!==id)})}
+  function fmt(t){try{return new Date(t).toLocaleString('uz-UZ',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}}
+  async function hash(salt,pw){
+    var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+'|'+pw));
+    return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('');
+  }
+
+  $('send').onclick=function(){
+    var n=$('nm').value.trim(),t=$('tx').value.trim(),m=$('pm');
+    if(!db){m.textContent='Yuborish uchun claude.ai hisobiga kiring.';return;}
+    if(!n){m.textContent='Avval ismingizni yozing.';return;}
+    if(!t){m.textContent='Xat bo\u2019sh bo\u2019lmasin.';return;}
+    $('send').disabled=true;
+    var ref=db.doc('letters/'+uid);
+    ref.get().then(function(sn){
+      var items=(sn.exists&&sn.data().items)?sn.data().items.slice():[];
+      items.push({name:n,text:t,ts:Date.now()});
+      return ref.set({items:items});
+    }).then(function(){$('tx').value='';m.textContent='🎅 Xatingiz Qorboboga yuborildi!'})
+      .catch(function(){m.textContent='Yuborib bo\u2019lmadi, keyinroq urinib ko\u2019ring.'})
+      .then(function(){$('send').disabled=false});
+  };
+
+  $('goAdmin').onclick=async function(){
+    show('login');$('lm').textContent='';
+    if(!db){$('lm').textContent='Avval claude.ai hisobiga kiring.';return;}
+    try{
+      var s=await db.doc('admin/cred').get();
+      cred=s.exists?s.data():null;
+    }catch(e){cred=null}
+    $('lt').textContent=cred?'🔒 Kirish':'🔑 Login va parol o\u2019rnating (birinchi marta)';
+    $('lbtn').textContent=cred?'Kirish':'Saqlash va kirish';
+  };
+  $('back1').onclick=function(){show('pub')};
+
+  $('lbtn').onclick=async function(){
+    var lg=$('lg').value.trim(),pw=$('pw').value,m=$('lm');
+    if(!lg||pw.length<4){m.textContent='Login kiriting, parol kamida 4 belgi bo\u2019lsin.';return;}
+    try{
+      if(!cred){
+        var salt=Math.random().toString(36).slice(2)+Date.now();
+        var c={login:lg,salt:salt,h:await hash(salt,pw)};
+        await db.doc('admin/cred').set(c);cred=c;
+      }else if(cred.login!==lg||cred.h!==await hash(cred.salt,pw)){
+        m.textContent='Login yoki parol noto\u2019g\u2019ri.';return;
+      }
+      $('pw').value='';openAdmin();
+    }catch(e){m.textContent='Faqat sayt egasi bu yerga kira oladi.'}
+  };
+
+  function openAdmin(){
+    show('admin');$('list').textContent='Yuklanmoqda...';
+    unsub=db.collection('letters').onSnapshot(function(s){
+      var arr=[];s.docs.forEach(function(d){var v=d.data();(v.items||[]).forEach(function(it,ix){arr.push({doc:d.id,ix:ix,name:it.name,text:it.text,ts:it.ts,all:v.items})})});
+      arr.sort(function(a,b){return b.ts-a.ts});
+      var L=$('list');L.textContent='';$('count').textContent=arr.length+' ta xat';
+      if(!arr.length){var e=document.createElement('div');e.className='empty';e.textContent='Hali xat kelmagan ❄️';L.appendChild(e);return;}
+      arr.forEach(function(l){
+        var it=document.createElement('div');it.className='item';
+        var r=document.createElement('div');r.className='row';
+        var w=document.createElement('span');w.className='who';w.textContent='🎁 '+l.name;
+        var d=document.createElement('span');d.className='dt';d.textContent=fmt(l.ts);
+        r.appendChild(w);r.appendChild(d);
+        var b=document.createElement('div');b.className='body';b.textContent=l.text;
+        var x=document.createElement('button');x.className='btn small ghost';x.style.marginTop='8px';x.textContent='🗑 O\u2018chirish';
+        x.onclick=function(){if(x.dataset.s){var rest=l.all.filter(function(_,k){return k!==l.ix});(rest.length?db.doc('letters/'+l.doc).set({items:rest}):db.doc('letters/'+l.doc).delete()).catch(function(){})}else{x.dataset.s=1;x.textContent='Aniq o\u2018chirilsinmi?'}};
+        it.appendChild(r);it.appendChild(b);it.appendChild(x);L.appendChild(it);
+      });
+    },function(){$('list').textContent='Xatlarni o\u2019qish faqat sayt egasiga ruxsat etilgan.'});
+  }
+  $('out').onclick=function(){if(unsub){unsub();unsub=null}show('pub')};
+
+  (async function(){
+    try{db=await claude.use('db');var u=await claude.use('user');uid=await u.id()}catch(e){db=null}
+    if(!db)$('st').textContent='Xat yuborish uchun claude.ai hisobingiz bilan kiring.';
+  })();
+})();
+</script>
+</body>
+</html>
